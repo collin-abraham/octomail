@@ -1,0 +1,25 @@
+# Changelog
+
+## 0.6.0 - 2026-12-08
+- Confirmation dialogs for clear attachments, forget names and clearing the mail log
+- Return button font fixed (all three button states), options panel widened
+
+## 0.5.0 - 2026-12-08
+- Return button on each inbox row for mails that can go back to the sender
+
+## 0.4.0 - 2026-12-08
+- Mail log of sent and received mail with a browsing window (`/om log`)
+
+## 0.3.0 - 2026-12-08
+- Right-click an inbox row to take its money and item without opening it, with deferred cleanup of emptied letters
+- `delay` option between mails; failure text traced
+- Ignore the spurious MAIL_FAILED this client fires after a successful send
+- Guards for the stock client reading mail index 0 after a letter is closed
+- Every mail of a multi-send is numbered
+
+## 0.2.0 - 2026-12-07
+- `/om` options panel
+
+## 0.1.0 - 2026-12-07
+- Initial version: attachment grid with right-click attach, multi-send queue, recipient memory and autocomplete,
+  headless test harness

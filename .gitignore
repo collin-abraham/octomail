@@ -1,0 +1,7 @@
+# Blizzard / OctoWoW client code pulled from the MPQs for the test harness: not ours to publish.
+# Recreate with tools/mpq_extract.py (see test/README.md).
+/client-framexml/
+/test/gen_xml.lua
+*.bak
+# Working log with personal notes; kept locally, not published.
+/POSTMORTEM.md
