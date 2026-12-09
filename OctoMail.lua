@@ -12,7 +12,7 @@ local T = M.trace or {
 }
 M.trace = T
 
-M.VERSION = "0.6.0"
+M.VERSION = "0.6.1"
 
 local MAX_SLOTS = 21
 local PER_ROW = 7
@@ -783,7 +783,13 @@ local function hook( name, fn )
   setglobal( name, fn )
 end
 
+function M.is_self( name )
+  return type( name ) == "string" and string.lower( name ) == "octomail"
+end
+
 function M.install()
+  if M.installed then return end
+  M.installed = true
   M.init_db()
   T.on_addon_loaded()
   M.prune_names()
@@ -965,7 +971,11 @@ end
 
 M.frame:SetScript( "OnEvent", function()
   if event == "ADDON_LOADED" then
-    if arg1 == "OctoMail" then M.install() end
+    -- arg1 is the folder name as it is on disk. A GitHub download unpacks as "octomail-main" and people rename it
+    -- to "octomail"; Windows finds the .toc either way, so compare without case.
+    if M.is_self( arg1 ) then M.install() end
+  elseif event == "PLAYER_LOGIN" and not M.installed then
+    M.install()   -- fallback: whatever the folder is called, be up before the first mailbox
   elseif event == "MAIL_SHOW" then
     T.log( "MAIL_SHOW inbox=%d", GetInboxNumItems() )
   elseif event == "MAIL_CLOSED" then

@@ -23,8 +23,9 @@ stock UI bugs along the way.
 
 ## Install
 1. Download or clone this repo.
-2. Copy the `OctoMail` folder into:
+2. Put the files in a folder named `OctoMail` (a GitHub download unpacks as `octomail-main`; rename it) inside:
    `OctoWoW/Interface/AddOns/`
+   so that `OctoMail.toc` sits at `Interface/AddOns/OctoMail/OctoMail.toc`.
 3. Disable TurtleMail if you have it; both hook the same send functions.
 4. Launch the game and enable the addon.
 
@@ -53,7 +54,7 @@ If a batch stops, the chat message says after how many mails and why; the unsent
 
 ## Development
 - `deploy.sh` copies the addon into the game folder and parks TurtleMail; `deploy.sh turtlemail` rolls back.
-- `test/run.sh` runs 35 headless scenarios on a real Lua 5.0 interpreter against the client's own MailFrame code.
+- `test/run.sh` runs 36 headless scenarios on a real Lua 5.0 interpreter against the client's own MailFrame code.
   See `test/README.md`; the client files are not in this repo.
 - `DESIGN.md` covers the hooks, the send queue, saved variables and the client quirks found.
 

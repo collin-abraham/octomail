@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.6.1 - 2026-12-08
+- Fix: the addon did nothing when its folder was not named exactly `OctoMail` (e.g. `octomail` from a GitHub download);
+  the name check now ignores case and a login-time fallback installs regardless
+- README: install step spells out the folder name
+
 ## 0.6.0 - 2026-12-08
 - Confirmation dialogs for clear attachments, forget names and clearing the mail log
 - Return button font fixed (all three button states), options panel widened

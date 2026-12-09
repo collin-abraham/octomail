@@ -62,6 +62,16 @@ test( "addon installed hooks and slots", function()
   ok( SlashCmdList[ "OCTOMAIL" ], "slash command registered" )
 end )
 
+test( "install runs once, whatever the folder is called", function()
+  ok( M.is_self( "OctoMail" ) and M.is_self( "octomail" ) and M.is_self( "OCTOMAIL" ), "name match ignores case" )
+  ok( not M.is_self( "octomail-main" ) and not M.is_self( nil ), "other names rejected" )
+  local before = M.orig.SendMailFrame_SendMail
+  mock.fire( "ADDON_LOADED", "octomail" )
+  mock.fire( "PLAYER_LOGIN" )
+  eq( M.orig.SendMailFrame_SendMail, before, "hooks not installed twice" )
+  eq( getn( M.slots ), 21, "slots not duplicated" )
+end )
+
 -- 2. opening the mailbox ----------------------------------------------------------
 test( "mailbox opens on the inbox tab, grid hidden, send tab shows one row", function()
   reset_all()
