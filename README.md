@@ -52,6 +52,15 @@ If a batch stops, the chat message says after how many mails and why; the unsent
 - `GetInboxText` and `GetInboxInvoiceInfo` are never called; inbox reads are limited to headers of the visible
   page and `GetInboxItem` on a range-checked index that has an item.
 
+## Troubleshooting
+- **Listed in the addon list but nothing happens, `/om` does nothing.** Versions before 0.6.1 only started up when
+  the folder was named exactly `OctoMail`; a GitHub download gives you `octomail-main`, and Windows loads the
+  addon from a lowercase folder without complaint, so it looked installed but never ran. Update to 0.6.1 or
+  later, which starts regardless of the folder name, and name the folder `OctoMail` anyway.
+- **Attachments or sends misbehave.** Make sure TurtleMail (or any other mail addon) is disabled; they hook the same
+  send functions and fight.
+- **Anything else.** `/om trace` prints what the addon saw in the last few minutes; include it when reporting.
+
 ## Development
 - `deploy.sh` copies the addon into the game folder and parks TurtleMail; `deploy.sh turtlemail` rolls back.
 - `test/run.sh` runs 36 headless scenarios on a real Lua 5.0 interpreter against the client's own MailFrame code.

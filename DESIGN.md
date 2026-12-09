@@ -121,3 +121,9 @@ sender|subject` within 3 s. `M.log_refresh()` redraws the window when shown. Opt
 `OctoMailReturn1..7`, parent `MailItemN`, 50x16 at BOTTOMRIGHT (-6, 6). `M.update_return_buttons()` runs after
 every `InboxFrame_Update` and shows a button when `cfg("returnbutton")`, the index is within the inbox and
 `InboxItemCanDelete(index)` is false. `M.return_mail(index)` re-checks both before `ReturnInboxItem`.
+
+## Start-up (0.6.1)
+`ADDON_LOADED` carries the folder name as it is on disk, not the .toc name. The client on Windows loads
+`OctoMail.toc` from a folder called `octomail` and reports `octomail`. `M.is_self` therefore compares without case,
+`M.install` is guarded by `M.installed`, and `PLAYER_LOGIN` installs if nothing has yet. First reported by a user
+who installed from the GitHub zip (`octomail-main`).
