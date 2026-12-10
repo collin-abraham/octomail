@@ -16,7 +16,7 @@ stock UI bugs along the way.
 - Right-click an inbox row to take its money and item into your bags without opening it (C.O.D. mails are left
   alone); emptied textless letters are cleaned up once the server confirms
 - Return button on each inbox row for mails that can go back to the sender, no need to open them
-- Mail log of everything sent, taken, returned or deleted, from OctoMail or the stock window alike, with a browser
+- Mail log of everything sent, taken, returned or deleted, from OctoMail or the stock window alike, with a resizable browser window
 - Remembers the last recipient per character and autocompletes names you have mailed or received mail from
 - Options panel (`/om`); destructive actions ask first and say what will happen
 - Stock inbox otherwise untouched: no Open All, no polling, no mail-body or invoice reads

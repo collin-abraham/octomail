@@ -125,8 +125,13 @@ end
 function Frame:GetPoint() local p = rawget( self, "_points" )[ 1 ]; if p then return p.point, p.rel, p.relpoint, p.x, p.y end end
 function Frame:ClearAllPoints() rawset( self, "_points", {} ) end
 function Frame:SetAllPoints() end
-function Frame:SetWidth( w ) rawset( self, "_width", w ) end
-function Frame:SetHeight( h ) rawset( self, "_height", h ) end
+function Frame:SetWidth( w ) rawset( self, "_width", w ); if rawget( self, "_scripts" ).OnSizeChanged then run_script( self, "OnSizeChanged", w, self:GetHeight() ) end end
+function Frame:SetHeight( h ) rawset( self, "_height", h ); if rawget( self, "_scripts" ).OnSizeChanged then run_script( self, "OnSizeChanged", self:GetWidth(), h ) end end
+function Frame:SetResizable( b ) rawset( self, "_resizable", b ) end
+function Frame:SetMinResize( w, h ) rawset( self, "_minresize", { w, h } ) end
+function Frame:SetMaxResize( w, h ) rawset( self, "_maxresize", { w, h } ) end
+function Frame:StartSizing() rawset( self, "_sizing", true ) end
+function Frame:SetPushedTexture() end
 function Frame:GetWidth() return rawget( self, "_width" ) or 0 end
 function Frame:GetHeight() return rawget( self, "_height" ) or 0 end
 function Frame:SetText( t )

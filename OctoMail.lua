@@ -12,7 +12,7 @@ local T = M.trace or {
 }
 M.trace = T
 
-M.VERSION = "0.6.1"
+M.VERSION = "0.7.0"
 
 local MAX_SLOTS = 21
 local PER_ROW = 7

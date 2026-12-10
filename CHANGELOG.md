@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.0 - 2026-12-10
+- Mail log window is wider by default (760x420) and resizable from the grip in its bottom-right corner; columns
+  share the width, rows fill the height, the size is remembered
+- Long cells are cut with an ellipsis instead of wrapping onto a clipped second line
+
 ## 0.6.1 - 2026-12-08
 - Fix: the addon did nothing when its folder was not named exactly `OctoMail` (e.g. `octomail` from a GitHub download);
   the name check now ignores case and a login-time fallback installs regardless
