@@ -314,3 +314,4 @@ the stock update. Setting the check states directly avoids replaying the click s
 
 Miss: the C.O.D. send tests set the checkbox state directly instead of going through the stock enable/disable
 path, so they passed while the real button was greyed out. Tests should drive the UI the way the player does.
+**Confirmed in game (2026-12-11):** C.O.D. selectable and working with 0.7.2.
