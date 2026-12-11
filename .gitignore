@@ -3,7 +3,5 @@
 /client-framexml/
 /test/gen_xml.lua
 *.bak
-# Working log with personal notes; kept locally, not published.
-/POSTMORTEM.md
 # Guild announcement drafts, local only.
 /announce/
