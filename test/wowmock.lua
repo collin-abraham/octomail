@@ -433,6 +433,7 @@ function mock.run_seconds( s ) mock.tick( math.ceil( s / mock.frame_dt ) ) end
 
 -- API: misc ---------------------------------------------------------------------
 function GetTime() return mock.now end
+function GetMouseFocus() return mock.mouse_focus end
 function debugprofilestop() return mock.now * 1000 end
 function GetFramerate() return 60 end
 function Screenshot() mock.screenshots = mock.screenshots + 1 end

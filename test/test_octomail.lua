@@ -219,6 +219,9 @@ test( "C.O.D. can be chosen with attachments and survives updates; send honours 
   ok( not SendMailCODButton:IsEnabled(), "COD disabled with nothing attached (stock)" )
   mock.bag_rightclick( 0, 1 ); mock.tick( 1 )
   ok( SendMailCODButton:IsEnabled(), "COD enabled once something is attached" )
+  mock.chat = {}
+  SlashCmdList[ "OCTOMAIL" ]( "cod" )
+  ok( chat_contains( "attachments=1  COD button: enabled=true" ), "/om cod reports the state" )
   SendMailCODButton:Click()                       -- the stock radio OnClick -> SendMailRadioButton_OnClick(2)
   ok( SendMailCODButton:GetChecked(), "COD selected" )
   eq( SendMailMoneyText:GetText(), COD_AMOUNT, "label says COD" )

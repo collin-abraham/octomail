@@ -968,6 +968,13 @@ function M.slash( args )
     local _, _, mode = string.find( args, "^log%s+(%a+)$" )
     M.log_toggle( mode )
     return
+  elseif args == "cod" then
+    local under = GetMouseFocus and GetMouseFocus()
+    msg( string.format( "attachments=%d  COD button: enabled=%s visible=%s checked=%s  money radio checked=%s  radio memory=%d  under mouse=%s",
+      table.getn( M.attachments ), tostring( SendMailCODButton:IsEnabled() ), tostring( SendMailCODButton:IsVisible() ),
+      tostring( SendMailCODButton:GetChecked() ), tostring( SendMailSendMoneyButton:GetChecked() ), M.radio or 0,
+      (under and under.GetName and under:GetName()) or tostring( under ) ) )
+    return
   elseif args == "log clear" then
     M.ask_log_clear()
     return
