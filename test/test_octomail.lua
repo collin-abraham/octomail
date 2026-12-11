@@ -595,6 +595,34 @@ test( "Return buttons appear on returnable rows and return the mail without open
   close_mail()
 end )
 
+test( "taking or returning unread mail marks it read first, so the mail icon clears", function()
+  reset_all()
+  mock.stale_unread = 0
+  mock.inbox = {
+    { sender = "Bankguts", subject = "Dreamfoil (20)", hasItem = true, item = "Dreamfoil", canReply = true },
+    { sender = "Bankguts", subject = "gold", money = 100, canReply = true },
+    { sender = "Bankguts", subject = "back to you", hasItem = true, item = "Thing", returnable = true, canReply = true },
+    { sender = "Friend", subject = "hi", textCreated = 1, canReply = true },
+  }
+  open_mail()
+  ok( HasNewMail(), "unread mail at start" )
+  mock.run_script( MailItem1Button, "OnClick", "RightButton" ); mock.run_seconds( 0.5 )
+  mock.run_script( MailItem1Button, "OnClick", "RightButton" ); mock.run_seconds( 0.5 )
+  OctoMailReturn1:Click(); mock.run_seconds( 0.5 )
+  eq( getn( mock.inbox ), 1, "three mails gone" )
+  eq( mock.stale_unread, 0, "nothing deleted or returned while unread" )
+  ok( mock.inbox[ 1 ].sender == "Friend" and not mock.inbox[ 1 ].read, "the untouched letter is still unread" )
+  ok( HasNewMail(), "icon stays for the real unread letter" )
+  -- an already-read mail is not re-read
+  mock.inbox[ 1 ].read = 1
+  local before = getn( mock.violations )
+  M.mark_read( 1, 1 )
+  M.mark_read( 99, nil )
+  eq( getn( mock.violations ), before, "no out-of-range read" )
+  ok( not HasNewMail(), "all read, icon clears" )
+  close_mail()
+end )
+
 test( "old learned names are pruned at install", function()
   reset_all()
   OctoMailDB.names[ "Y'Shaarj|Horde" ] = { Old = os.time() - 61 * 86400, Fresh = os.time() }

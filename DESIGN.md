@@ -127,3 +127,9 @@ every `InboxFrame_Update` and shows a button when `cfg("returnbutton")`, the ind
 `OctoMail.toc` from a folder called `octomail` and reports `octomail`. `M.is_self` therefore compares without case,
 `M.install` is guarded by `M.installed`, and `PLAYER_LOGIN` installs if nothing has yet. First reported by a user
 who installed from the GitHub zip (`octomail-main`).
+
+## Mail icon and unread count (0.7.1)
+MaNGOS-family servers keep `unReadMails` as a counter. `CMSG_MAIL_MARK_AS_READ` (what `GetInboxText` triggers for an
+unread mail) decrements it; delete and return do not. With the counter stale the minimap icon stays lit until
+relog. `M.mark_read(index, wasRead)` reads an unread mail before take or return. TurtleMail did the same
+(`GetInboxText(i)` before taking). Only ever called with 1 <= index <= GetInboxNumItems().

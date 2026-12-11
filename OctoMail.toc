@@ -1,7 +1,7 @@
 ## Interface: 11200
 ## Title: |cff66ccffOcto|cffffffffMail
 ## Author: Motguts
-## Version: 0.7.0
+## Version: 0.7.1
 ## Notes: Multi-attachment mail sending for OctoWoW. /om for options.
 ## SavedVariables: OctoMailDB
 ## SavedVariablesPerCharacter: OctoMailCharDB OctoMailTrace

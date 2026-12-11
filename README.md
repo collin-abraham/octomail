@@ -49,8 +49,9 @@ If a batch stops, the chat message says after how many mails and why; the unsent
   failure as real while a mail is in flight.
 - The stock mail UI sets the open-mail id to 0 when a letter is closed and then reads mail 0 on every inbox
   update. OctoMail wraps `OpenMail_Update` and `OpenMailFrame_OnHide` to skip those out-of-range reads.
-- `GetInboxText` and `GetInboxInvoiceInfo` are never called; inbox reads are limited to headers of the visible
-  page and `GetInboxItem` on a range-checked index that has an item.
+- `GetInboxInvoiceInfo` is never called. Inbox reads are headers of the visible page, `GetInboxItem` on a
+  range-checked index that has an item, and `GetInboxText` once per mail you take or return (to mark it read, as
+  the stock window does when a letter is opened; otherwise the server keeps the mail icon lit).
 
 ## Troubleshooting
 - **Listed in the addon list but nothing happens, `/om` does nothing.** Versions before 0.6.1 only started up when

@@ -621,6 +621,13 @@ function GetInboxItem( index )
   if not m.hasItem then return nil end   -- the stock OpenMail_Update does this for every text-only letter; normal
   return m.item, "Interface\\Icons\\INV_Misc_Bag_08", m.itemCount or 1, 1, 1
 end
+-- Server-side unread counter (MaNGOS behaviour): mails start unread; reading decrements; delete/return do not.
+function mock.unread_count()
+  local n = 0
+  for _, m in ipairs( mock.inbox ) do if not m.read then n = n + 1 end end
+  return n + (mock.stale_unread or 0)
+end
+function HasNewMail() return mock.unread_count() > 0 end
 function GetInboxText( index )
   local m = mock.inbox_check( "GetInboxText", index )
   if not m then return nil end
@@ -630,7 +637,13 @@ end
 function GetInboxInvoiceInfo( index ) mock.violation( "GetInboxInvoiceInfo(" .. tostring( index ) .. ")" ) return nil end
 function TakeInboxMoney( index ) local m = mock.inbox_check( "TakeInboxMoney", index ); if m then mock.money = mock.money + (m.money or 0); m.money = 0; mock.schedule( 0.1, "MAIL_INBOX_UPDATE" ) end end
 function TakeInboxItem( index ) local m = mock.inbox_check( "TakeInboxItem", index ); if m then m.hasItem = nil; mock.schedule( 0.1, "MAIL_INBOX_UPDATE" ) end end
-function DeleteInboxItem( index ) if mock.inbox_check( "DeleteInboxItem", index ) then table.remove( mock.inbox, index ); mock.schedule( 0.1, "MAIL_INBOX_UPDATE" ) end end
+function DeleteInboxItem( index )
+  local m = mock.inbox_check( "DeleteInboxItem", index )
+  if m then
+    if not m.read then mock.stale_unread = (mock.stale_unread or 0) + 1 end
+    table.remove( mock.inbox, index ); mock.schedule( 0.1, "MAIL_INBOX_UPDATE" )
+  end
+end
 
 -- Globals the FrameXML expects --------------------------------------------------
 NORMAL_FONT_COLOR = { r = 1, g = 0.82, b = 0 }
@@ -667,7 +680,10 @@ end
 mock.returned = {}
 function ReturnInboxItem( index )
   local m = mock.inbox_check( "ReturnInboxItem", index )
-  if m then table.insert( mock.returned, m ); table.remove( mock.inbox, index ); mock.schedule( 0.1, "MAIL_INBOX_UPDATE" ) end
+  if m then
+    if not m.read then mock.stale_unread = (mock.stale_unread or 0) + 1 end
+    table.insert( mock.returned, m ); table.remove( mock.inbox, index ); mock.schedule( 0.1, "MAIL_INBOX_UPDATE" )
+  end
 end
 function SetPortraitToTexture() end
 function GetCoinIcon() return "Interface\\MoneyFrame\\UI-GoldIcon" end

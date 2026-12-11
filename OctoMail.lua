@@ -12,7 +12,7 @@ local T = M.trace or {
 }
 M.trace = T
 
-M.VERSION = "0.7.0"
+M.VERSION = "0.7.1"
 
 local MAX_SLOTS = 21
 local PER_ROW = 7
@@ -639,21 +639,32 @@ end
 -- alone. Every index is range-checked and we never read mail bodies.
 local pending_cleanup = {}   -- { index, sender, subject, expires }: letters to delete once the server shows them empty
 
+-- The server keeps a counter of unread mails that drives the minimap mail icon. Reading a mail decrements it;
+-- deleting or returning an unread mail does not, so the icon would stick until relog. Read before acting,
+-- exactly what the stock window does when a letter is opened (range-checked index, never 0).
+function M.mark_read( index, wasRead )
+  if wasRead then return end
+  local n = GetInboxNumItems()
+  if type( index ) ~= "number" or index < 1 or index > n then return end
+  GetInboxText( index )
+end
+
 function M.take_mail( index )
   local n = GetInboxNumItems()
   if type( index ) ~= "number" or index < 1 or index > n then return end
-  local _, _, sender, subject, money, cod, _, hasItem, _, _, textCreated = GetInboxHeaderInfo( index )
+  local _, _, sender, subject, money, cod, _, hasItem, wasRead, _, textCreated = GetInboxHeaderInfo( index )
   money, cod = money or 0, cod or 0
   if cod > 0 then
     msg( "that mail is C.O.D.; open it to decide." )
     return
   end
-  T.log( "take mail %d from %s: money=%d item=%s text=%s", index, tostring( sender ), money, tostring( hasItem ), tostring( textCreated ) )
+  T.log( "take mail %d from %s: money=%d item=%s text=%s read=%s", index, tostring( sender ), money, tostring( hasItem ), tostring( textCreated ), tostring( wasRead ) )
+  M.mark_read( index, wasRead )
   if money > 0 then TakeInboxMoney( index ) end
   if hasItem then TakeInboxItem( index ) end
   if money == 0 and not hasItem then
     if not textCreated and cfg( "cleanup" ) then
-      DeleteInboxItem( index )   -- an empty letter without text: nothing to lose
+      DeleteInboxItem( index )   -- an empty letter without text: nothing to lose (already marked read above)
     else
       msg( "nothing to take from that mail." )
     end
@@ -672,8 +683,9 @@ function M.return_mail( index )
   local n = GetInboxNumItems()
   if type( index ) ~= "number" or index < 1 or index > n then return end
   if InboxItemCanDelete( index ) then return end   -- not returnable (AH, GM, already returned, no attachments)
-  local _, _, sender = GetInboxHeaderInfo( index )
-  T.log( "return mail %d to %s", index, tostring( sender ) )
+  local _, _, sender, _, _, _, _, _, wasRead = GetInboxHeaderInfo( index )
+  T.log( "return mail %d to %s (read=%s)", index, tostring( sender ), tostring( wasRead ) )
+  M.mark_read( index, wasRead )
   if M.log_received then M.log_received( index, "return" ) end
   if InboxFrame.openMailID == index then
     InboxFrame.openMailID = nil

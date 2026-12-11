@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1 - 2026-12-10
+- Fix: the minimap mail icon stayed lit after emptying the mailbox with right-click take or Return. The server only
+  clears its unread count when a mail is read, so OctoMail now reads a mail before taking or returning it
+
 ## 0.7.0 - 2026-12-10
 - Mail log window is wider by default (760x420) and resizable from the grip in its bottom-right corner; columns
   share the width, rows fill the height, the size is remembered
