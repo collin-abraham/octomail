@@ -213,6 +213,38 @@ test( "Send button: name required, subject optional with attachments, money chec
   close_mail()
 end )
 
+test( "C.O.D. can be chosen with attachments and survives updates; send honours it", function()
+  reset_all()
+  open_mail(); send_tab()
+  ok( not SendMailCODButton:IsEnabled(), "COD disabled with nothing attached (stock)" )
+  mock.bag_rightclick( 0, 1 ); mock.tick( 1 )
+  ok( SendMailCODButton:IsEnabled(), "COD enabled once something is attached" )
+  SendMailCODButton:Click()                       -- the stock radio OnClick -> SendMailRadioButton_OnClick(2)
+  ok( SendMailCODButton:GetChecked(), "COD selected" )
+  eq( SendMailMoneyText:GetText(), COD_AMOUNT, "label says COD" )
+  mock.bag_rightclick( 0, 2 ); mock.tick( 1 )     -- attach again: stock update would reset the radio
+  ok( SendMailCODButton:GetChecked() and not SendMailSendMoneyButton:GetChecked(), "COD choice kept after update" )
+  SendMailFrame_Update()
+  ok( SendMailCODButton:GetChecked(), "kept after a plain update too" )
+  MoneyInputFrame_SetCopper( SendMailMoney, 777 ); mock.tick( 1 )
+  set_name( "Bankguts" ); set_subject( "" )
+  click_send(); mock.run_seconds( 2 )
+  eq( getn( mock.sent ), 2, "two mails" )
+  eq( mock.sent[ 1 ].cod, 777, "COD on first" )
+  eq( mock.sent[ 1 ].money, 0, "no money" )
+  eq( mock.sent[ 2 ].cod, 0, "not on second (codall off)" )
+  -- after the send the stock reset puts the radio back to money; and with nothing attached COD is disabled again
+  ok( SendMailSendMoneyButton:GetChecked(), "radio back to money after send" )
+  ok( not SendMailCODButton:IsEnabled(), "COD disabled with empty grid" )
+  -- choosing money explicitly is remembered too
+  mock.bag_rightclick( 0, 3 ); mock.tick( 1 )
+  SendMailCODButton:Click()
+  SendMailSendMoneyButton:Click()
+  mock.bag_rightclick( 0, 4 ); mock.tick( 1 )
+  ok( SendMailSendMoneyButton:GetChecked() and not SendMailCODButton:GetChecked(), "money choice kept" )
+  close_mail()
+end )
+
 -- 6. sending ------------------------------------------------------------------------
 test( "three attachments go out as three mails with item-name subjects", function()
   reset_all()

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2 - 2026-12-11
+- Fix: C.O.D. could not be selected with attachments in the grid. The stock UI disables it whenever its own item
+  slot is empty and reset the choice on every update; OctoMail now re-enables it and keeps your choice
+
 ## 0.7.1 - 2026-12-10
 - Fix: the minimap mail icon stayed lit after emptying the mailbox with right-click take or Return. The server only
   clears its unread count when a mail is read, so OctoMail now reads a mail before taking or returning it

@@ -12,7 +12,7 @@ local T = M.trace or {
 }
 M.trace = T
 
-M.VERSION = "0.7.1"
+M.VERSION = "0.7.2"
 
 local MAX_SLOTS = 21
 local PER_ROW = 7
@@ -417,10 +417,37 @@ function M.hook_pickup( bag, slot )
   return M.orig.PickupContainerItem( bag, slot )
 end
 
+-- The stock SendMailFrame_Update disables C.O.D. and resets the radio to "send money" whenever the native item
+-- slot is empty, which with OctoMail is always. Remember the player's radio choice and put it back after each update.
+M.radio = 1
+function M.hook_radio( index )
+  M.orig.SendMailRadioButton_OnClick( index )
+  if not M.in_update then M.radio = index end
+end
+
+local function set_radio_silently( index )
+  if index == 2 then
+    SendMailSendMoneyButton:SetChecked( nil )
+    SendMailCODButton:SetChecked( 1 )
+    SendMailMoneyText:SetText( COD_AMOUNT )
+  else
+    SendMailSendMoneyButton:SetChecked( 1 )
+    SendMailCODButton:SetChecked( nil )
+    SendMailMoneyText:SetText( AMOUNT_TO_SEND )
+  end
+end
+
 function M.after_update()
   M.validate_attachments()
   M.layout()
   local n = table.getn( M.attachments )
+  if n > 0 then
+    SendMailCODButton:Enable()
+    SendMailCODButtonText:SetTextColor( NORMAL_FONT_COLOR.r, NORMAL_FONT_COLOR.g, NORMAL_FONT_COLOR.b )
+    if M.radio == 2 then set_radio_silently( 2 ) end
+  else
+    M.radio = 1   -- the stock code just reset it; nothing to send C.O.D. anyway
+  end
   MoneyFrame_Update( "SendMailCostMoneyFrame", GetSendMailPrice() * math.max( 1, n ) )
   -- keep the neutralised native slot empty-looking
   SendMailPackageButton:SetNormalTexture( nil )
@@ -808,7 +835,13 @@ function M.install()
   M.create_slots()
 
   hook( "SendMailFrame_SendMail", M.send_mail )
-  hook( "SendMailFrame_Update", function() M.orig.SendMailFrame_Update(); M.after_update() end )
+  hook( "SendMailFrame_Update", function()
+    M.in_update = true
+    M.orig.SendMailFrame_Update()
+    M.in_update = false
+    M.after_update()
+  end )
+  hook( "SendMailRadioButton_OnClick", M.hook_radio )
   hook( "SendMailFrame_CanSend", function() M.orig.SendMailFrame_CanSend(); M.can_send() end )
   hook( "SendMailFrame_SendeeAutocomplete", M.hook_autocomplete )
   hook( "PickupContainerItem", M.hook_pickup )

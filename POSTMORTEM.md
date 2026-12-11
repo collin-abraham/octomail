@@ -302,3 +302,15 @@ public), then a pull request adding one entry to `server/src/addons-sources.ts`.
 opened 2026-11-11, merged by octoadmin 2026-11-14 with no discussion; its author had asked on the forum on 11-08.
 Two more catalog PRs (#11, #12) were open as of 12-09. Support forum (f=34) is the staff channel; the Discord on
 the socials page is fan-run. Motguts registered 2026-12-10, awaiting activation.
+
+## 2026-12-11: C.O.D. impossible with the addon active (0.7.2)
+
+Motguts: cannot C.O.D. anything. Cause: stock `SendMailFrame_Update` enables the C.O.D. radio only when
+`GetSendMailItem()` returns an item, otherwise disables it and calls `SendMailRadioButton_OnClick(1)`. OctoMail keeps
+the native slot empty by design, so C.O.D. was permanently greyed out, and any choice would have been reset on
+every attach. Fix: post-update, with attachments present, re-enable the button and restore the remembered radio
+choice; the choice is recorded by a hook on `SendMailRadioButton_OnClick` that ignores the calls made from inside
+the stock update. Setting the check states directly avoids replaying the click sound on every update. 38/38.
+
+Miss: the C.O.D. send tests set the checkbox state directly instead of going through the stock enable/disable
+path, so they passed while the real button was greyed out. Tests should drive the UI the way the player does.
